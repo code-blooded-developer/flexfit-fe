@@ -70,8 +70,7 @@ export type WorkoutExercise = {
   restSeconds: number | null;
   notes: string | null;
   instructions: string | null;
-  thumbnailKey: string | null;
-  videoKey: string | null;
+  videoUrl: string | null;
   sets: WorkoutSet[];
 };
 

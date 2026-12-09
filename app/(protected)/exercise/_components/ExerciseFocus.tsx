@@ -27,7 +27,6 @@ import {
 } from "@/hooks/workout";
 import { useWorkoutStore } from "@/store/workoutStore";
 import { useSessionStore } from "@/store/sessionStore";
-import { exerciseVideoUrl } from "@/lib/exerciseMedia";
 import { resolveCues, shouldRotate } from "@/lib/instructions";
 import {
   firstStep,
@@ -251,14 +250,12 @@ function ExerciseFocusView({
   const [restTime, setRestTime] = useState(REST_SECONDS);
   const [restActive, setRestActive] = useState(false);
   const [instructionIdx, setInstructionIdx] = useState(0);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
 
   const resting = restActive && restTime > 0;
 
-  const videoUrl = useMemo(
-    () => exerciseVideoUrl(exercise.exerciseId, exercise.videoKey),
-    [exercise.exerciseId, exercise.videoKey],
-  );
+  const videoUrl = exercise.videoUrl;
+  const videoFailed = !!videoUrl && failedVideoUrl === videoUrl;
 
   const targets = useMemo(
     () =>
@@ -505,7 +502,7 @@ function ExerciseFocusView({
           preload="metadata"
           disablePictureInPicture
           aria-hidden="true"
-          onError={() => setVideoFailed(true)}
+          onError={() => setFailedVideoUrl(videoUrl)}
           className="absolute inset-0 w-full h-full object-cover"
         />
       ) : (
