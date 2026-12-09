@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { workoutService } from "@/services/workoutService";
+import { useSessionStore } from "@/store/sessionStore";
 import { useWorkoutStore } from "@/store/workoutStore";
 import { normalizeError } from "@/lib/errorUtils";
 import type {
@@ -182,6 +183,7 @@ export function useSwapWorkout() {
     mutationFn: (muscle: MuscleGroup | string) =>
       workoutService.swapTodayWorkout(muscle),
     onSuccess: (newWorkout) => {
+      useSessionStore.getState().clear();
       setTodayWorkout(newWorkout);
       qc.setQueryData(["todayWorkout"], newWorkout);
       qc.invalidateQueries({

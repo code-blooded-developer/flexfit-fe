@@ -2,7 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { MoreVertical, ClipboardList, RefreshCw, Trash2 } from "lucide-react";
+import {
+  MoreVertical,
+  ClipboardList,
+  RefreshCw,
+  Trash2,
+  Check,
+  CheckCircle2,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +22,7 @@ import type { Exercise, SectionKey } from "../_lib/workout-sections";
 type Props = {
   exercise: Exercise;
   sectionKey: SectionKey;
+  completed?: boolean;
   onLog: (sectionKey: SectionKey, exercise: Exercise) => void;
   onReplace: (sectionKey: SectionKey, exerciseId: string) => void;
   onDelete: (sectionKey: SectionKey, exerciseId: string) => void;
@@ -23,6 +31,7 @@ type Props = {
 export default function ExerciseCard({
   exercise: ex,
   sectionKey,
+  completed = false,
   onLog,
   onReplace,
   onDelete,
@@ -56,12 +65,26 @@ export default function ExerciseCard({
           openFocus();
         }
       }}
-      className="rounded-2xl bg-card p-3 border border-border flex items-center gap-3 cursor-pointer active:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={`rounded-2xl p-3 border flex items-center gap-3 cursor-pointer active:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors ${
+        completed
+          ? "bg-primary/[0.04] border-primary/40"
+          : "bg-card border-border"
+      }`}
     >
-      <div
-        className={`w-14 h-14 rounded-xl bg-gradient-to-br ${ex.gradient} flex items-center justify-center text-2xl shrink-0`}
-      >
-        {ex.image}
+      <div className="relative shrink-0">
+        <div
+          className={`w-14 h-14 rounded-xl bg-gradient-to-br ${ex.gradient} flex items-center justify-center text-2xl`}
+        >
+          {ex.image}
+        </div>
+        {completed && (
+          <span
+            aria-label="Completed"
+            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm ring-2 ring-background"
+          >
+            <Check size={11} strokeWidth={3} />
+          </span>
+        )}
       </div>
 
       <div className="flex-1 min-w-0">
@@ -77,6 +100,11 @@ export default function ExerciseCard({
           {ex.logs.length > 0 && (
             <span className="flex items-center gap-1 text-primary">
               <ClipboardList size={11} /> {ex.logs.length}
+            </span>
+          )}
+          {completed && (
+            <span className="inline-flex items-center gap-1 text-primary font-semibold">
+              <CheckCircle2 size={11} /> Done
             </span>
           )}
         </div>
@@ -105,11 +133,15 @@ export default function ExerciseCard({
           <DropdownMenuItem onClick={() => onLog(sectionKey, ex)}>
             <ClipboardList size={14} className="mr-2" /> Add log
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onReplace(sectionKey, ex.id)}>
+          <DropdownMenuItem
+            disabled={completed}
+            onClick={() => !completed && onReplace(sectionKey, ex.id)}
+          >
             <RefreshCw size={14} className="mr-2" /> Replace
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => onDelete(sectionKey, ex.id)}
+            disabled={completed}
+            onClick={() => !completed && onDelete(sectionKey, ex.id)}
             className="text-destructive focus:text-destructive"
           >
             <Trash2 size={14} className="mr-2" /> Delete

@@ -34,6 +34,7 @@ import {
   restSecondsFor,
   stepAfterExercise,
   stepAfterSet,
+  targetSetCount,
   type SessionStep,
 } from "@/lib/session";
 import {
@@ -234,6 +235,9 @@ function ExerciseFocusView({
     sessionDate === workout.date &&
     (sessionStatus === "running" || sessionStatus === "paused");
   const sessionPaused = inSession && sessionStatus === "paused";
+  const isCompleted =
+    loggedSets >= targetSetCount(exercise) ||
+    (inSession && completedExerciseIds.includes(exercise.id));
 
   const [logSheetOpen, setLogSheetOpen] = useState(false);
   const logSet = useLogSet();
@@ -630,9 +634,10 @@ function ExerciseFocusView({
                   {primaryLabel}
                 </motion.button>
                 <motion.button
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => setReplaceOpen(true)}
-                  className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-background/70 backdrop-blur-md border border-border text-foreground font-semibold text-sm cursor-pointer"
+                  whileTap={isCompleted ? undefined : { scale: 0.96 }}
+                  onClick={() => !isCompleted && setReplaceOpen(true)}
+                  disabled={isCompleted}
+                  className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-background/70 backdrop-blur-md border border-border text-foreground font-semibold text-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <RefreshCw size={16} />
                   Replace

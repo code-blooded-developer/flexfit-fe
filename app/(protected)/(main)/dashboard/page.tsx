@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import {
-  Play,
+  ArrowRight,
   Clock,
   Dumbbell,
   TrendingUp,
@@ -178,13 +178,13 @@ export default function DashboardPage() {
               whileTap={{ scale: 0.97 }}
               className="flex items-center justify-center gap-2 w-full mt-6 py-4 rounded-2xl bg-primary text-primary-foreground font-semibold text-base relative z-10 glow-primary-intense"
             >
+              View Workout
               <motion.div
                 animate={{ x: [0, 3, 0] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
               >
-                <Play size={18} fill="currentColor" />
+                <ArrowRight size={18} />
               </motion.div>
-              Start Workout
             </motion.button>
           </div>
         </motion.div>

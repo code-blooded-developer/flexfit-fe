@@ -10,6 +10,7 @@ import ExerciseCard from "./ExerciseCard";
 type Props = {
   section: Section;
   sectionKey: SectionKey;
+  completedExerciseIds?: Set<string>;
   defaultExpanded?: boolean;
   onAdd: (sectionKey: SectionKey) => void;
   onLog: (sectionKey: SectionKey, exercise: Exercise) => void;
@@ -20,6 +21,7 @@ type Props = {
 export default function ExerciseSection({
   section,
   sectionKey,
+  completedExerciseIds,
   defaultExpanded = true,
   onAdd,
   onLog,
@@ -28,6 +30,11 @@ export default function ExerciseSection({
 }: Props) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const Icon = section.icon;
+  const totalCount = section.exercises.length;
+  const completedCount = completedExerciseIds
+    ? section.exercises.filter((ex) => completedExerciseIds.has(ex.id)).length
+    : 0;
+  const allCompleted = totalCount > 0 && completedCount === totalCount;
 
   return (
     <motion.div
@@ -58,7 +65,9 @@ export default function ExerciseSection({
         </div>
 
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-foreground transition-colors">
-          <span>{section.exercises.length}</span>
+          <span className={allCompleted ? "text-primary font-semibold" : undefined}>
+            {completedCount > 0 ? `${completedCount}/${totalCount}` : totalCount}
+          </span>
           <motion.div
             animate={{ rotate: isExpanded ? 0 : -90 }}
             transition={{ duration: 0.2 }}
@@ -85,6 +94,7 @@ export default function ExerciseSection({
                   key={ex.id}
                   exercise={ex}
                   sectionKey={sectionKey}
+                  completed={completedExerciseIds?.has(ex.id) ?? false}
                   onLog={onLog}
                   onReplace={onReplace}
                   onDelete={onDelete}

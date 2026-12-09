@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { motion } from "motion/react";
 import { AlertTriangle, ChevronRight, Loader2, RotateCcw } from "lucide-react";
 
@@ -21,6 +22,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   currentMuscle?: MuscleGroup | string | null;
+  hasActiveProgress?: boolean;
   onSwapped?: (newWorkout: Workout) => void;
 };
 
@@ -28,10 +30,14 @@ export default function SwapMuscleSheet({
   open,
   onOpenChange,
   currentMuscle,
+  hasActiveProgress = false,
   onSwapped,
 }: Props) {
   const [activeMuscle, setActiveMuscle] = useState<MuscleGroup | string | null>(
     currentMuscle ?? null,
+  );
+  const [pendingAlternate, setPendingAlternate] = useState<AlternateMuscle | null>(
+    null,
   );
 
   useEffect(() => {
@@ -54,12 +60,13 @@ export default function SwapMuscleSheet({
 
   const [swappingMuscle, setSwappingMuscle] = useState<MuscleGroup | string | null>(null);
 
-  const handleSelect = async (alternate: AlternateMuscle) => {
+  const performSwap = async (alternate: AlternateMuscle) => {
     if (isSwapping) return;
     setSwappingMuscle(alternate.muscle);
     try {
       const newWorkout = await swapWorkout(alternate.muscle);
       onSwapped?.(newWorkout);
+      setPendingAlternate(null);
       onOpenChange(false);
     } catch {
       // Error handled by mutation error state
@@ -68,12 +75,29 @@ export default function SwapMuscleSheet({
     }
   };
 
+  const handleSelect = (alternate: AlternateMuscle) => {
+    if (isSwapping) return;
+    if (hasActiveProgress) {
+      resetSwap();
+      setPendingAlternate(alternate);
+      return;
+    }
+    void performSwap(alternate);
+  };
+
   const handleClose = (isOpen: boolean) => {
-    if (!isOpen) {
+    if (!isOpen && !isSwapping) {
       resetSwap();
       setSwappingMuscle(null);
+      setPendingAlternate(null);
       onOpenChange(false);
     }
+  };
+
+  const closeConfirm = () => {
+    if (isSwapping) return;
+    resetSwap();
+    setPendingAlternate(null);
   };
 
   return (
@@ -90,7 +114,7 @@ export default function SwapMuscleSheet({
         </SheetHeader>
 
         <div className="mt-4 flex flex-col gap-2.5 pb-4">
-          {swapError && (
+          {swapError && !pendingAlternate && (
             <div className="flex items-center gap-2 p-3 rounded-2xl bg-destructive/10 border border-destructive/30 text-destructive text-xs">
               <AlertTriangle size={14} className="shrink-0" />
               <span className="flex-1">{swapError}</span>
@@ -189,6 +213,57 @@ export default function SwapMuscleSheet({
             })
           )}
         </div>
+
+        <DialogPrimitive.Root
+          open={!!pendingAlternate}
+          onOpenChange={(isOpen) => {
+            if (!isOpen) closeConfirm();
+          }}
+        >
+          <DialogPrimitive.Portal>
+            <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xs" />
+            <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-border bg-card p-6 shadow-xl focus:outline-none">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-destructive/15 text-destructive mb-4">
+                <AlertTriangle size={20} />
+              </div>
+
+              <DialogPrimitive.Title className="font-display text-lg font-bold text-foreground">
+                Swap to {pendingAlternate?.name}?
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Description className="mt-2 text-sm text-muted-foreground">
+                You already have a workout in progress. Swapping the workout
+                will erase your current timer, logged sets, and progress.
+              </DialogPrimitive.Description>
+
+              {swapError && (
+                <div className="mt-4 flex items-center gap-2 p-3 rounded-2xl bg-destructive/10 border border-destructive/30 text-destructive text-xs">
+                  <AlertTriangle size={14} className="shrink-0" />
+                  <span className="flex-1">{swapError}</span>
+                </div>
+              )}
+
+              <div className="mt-6 flex gap-3">
+                <button
+                  type="button"
+                  onClick={closeConfirm}
+                  disabled={isSwapping}
+                  className="flex-1 py-3 rounded-2xl bg-secondary text-secondary-foreground text-sm font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pendingAlternate && void performSwap(pendingAlternate)}
+                  disabled={isSwapping}
+                  className="flex-1 py-3 rounded-2xl bg-destructive text-destructive-foreground text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  {isSwapping && <Loader2 size={15} className="animate-spin" />}
+                  {isSwapping ? "Swapping..." : "Swap Workout"}
+                </button>
+              </div>
+            </DialogPrimitive.Content>
+          </DialogPrimitive.Portal>
+        </DialogPrimitive.Root>
       </SheetContent>
     </Sheet>
   );

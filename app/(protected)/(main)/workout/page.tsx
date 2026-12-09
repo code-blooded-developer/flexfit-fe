@@ -16,7 +16,12 @@ import {
 import { useWorkoutStore } from "@/store/workoutStore";
 import { useSessionStore } from "@/store/sessionStore";
 import { useSessionClock } from "@/hooks/useSession";
-import { firstStep, formatSessionTime, orderedExercises } from "@/lib/session";
+import {
+  firstStep,
+  formatSessionTime,
+  orderedExercises,
+  targetSetCount,
+} from "@/lib/session";
 import type { WorkoutSetInput } from "@/types/workout";
 import {
   mapWorkoutToSections,
@@ -74,6 +79,21 @@ export default function WorkoutPage() {
     sessionStatus !== "idle" &&
     sessionWorkoutId === todayWorkout.id &&
     sessionDate === todayWorkout.date;
+  const hasLoggedSets =
+    !!todayWorkout && todayWorkout.exercises.some((ex) => ex.sets.length > 0);
+  const hasActiveProgress =
+    (matchesSession && sessionStatus !== "completed") || hasLoggedSets;
+  const completedExerciseIdSet = useMemo(() => {
+    const ids = new Set<string>(matchesSession ? completedExerciseIds : []);
+    if (todayWorkout) {
+      for (const ex of todayWorkout.exercises) {
+        if (ex.sets.length >= targetSetCount(ex)) {
+          ids.add(ex.id);
+        }
+      }
+    }
+    return ids;
+  }, [matchesSession, completedExerciseIds, todayWorkout]);
 
   // Standing on the workout list means the session is paused; the clock must
   // not keep running just because the tab stayed open. Runs on arrival only,
@@ -155,8 +175,10 @@ export default function WorkoutPage() {
     );
   };
 
-  const handleReplace = (sk: SectionKey, id: string) =>
+  const handleReplace = (sk: SectionKey, id: string) => {
+    if (completedExerciseIdSet.has(id)) return;
     setReplacing({ section: sk, id });
+  };
 
   const handleReplaceSelect = (
     sk: SectionKey,
@@ -183,6 +205,7 @@ export default function WorkoutPage() {
   };
 
   const handleDelete = (sk: SectionKey, id: string) => {
+    if (completedExerciseIdSet.has(id)) return;
     deleteMutation.mutate(
       { workoutId: todayWorkout!.id, exerciseId: id },
       {
@@ -299,6 +322,7 @@ export default function WorkoutPage() {
         open={swapOpen}
         onOpenChange={setSwapOpen}
         currentMuscle={todayWorkout.targetMuscle}
+        hasActiveProgress={hasActiveProgress}
       />
 
       <div className="px-6 mt-2 flex flex-col gap-8">
@@ -307,6 +331,7 @@ export default function WorkoutPage() {
             key={section.key}
             section={section}
             sectionKey={section.key}
+            completedExerciseIds={completedExerciseIdSet}
             onAdd={handleAdd}
             onLog={handleLog}
             onReplace={handleReplace}
