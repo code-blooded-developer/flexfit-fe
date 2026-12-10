@@ -16,7 +16,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import type { AlternateMuscle, MuscleGroup, Workout } from "@/types/workout";
 import { useAlternateMuscles, useSwapWorkout } from "@/hooks/workout";
-import { MUSCLE_GROUP_NAMES, MUSCLE_GROUP_EMOJI } from "../_lib/workout-sections";
+import {
+  EXERCISE_FALLBACK_EMOJI,
+  MUSCLE_GROUP_NAMES,
+} from "../_lib/workout-sections";
 
 type Props = {
   open: boolean;
@@ -163,7 +166,7 @@ export default function SwapMuscleSheet({
             </div>
           ) : (
             data.map((alt) => {
-              const emoji = MUSCLE_GROUP_EMOJI[alt.muscle] ?? "🏋️";
+              const emoji = EXERCISE_FALLBACK_EMOJI;
               const targetList = alt.targetMuscles
                 .map((m) => MUSCLE_GROUP_NAMES[m] ?? m)
                 .join(" · ");

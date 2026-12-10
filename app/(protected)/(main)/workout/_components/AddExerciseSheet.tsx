@@ -15,6 +15,7 @@ import type { SectionKey, LibraryItem } from "../_lib/workout-sections";
 import { workoutExerciseToLibraryItem, SECTION_TO_PHASE, MUSCLE_GROUP_NAMES } from "../_lib/workout-sections";
 import type { ExerciseCategory, MuscleGroup } from "@/types/workout";
 import { useAlternatives } from "@/hooks/workout";
+import ExerciseThumbnail from "@/components/ExerciseThumbnail";
 
 type Props = {
   open: boolean;
@@ -157,11 +158,12 @@ export default function AddExerciseSheet({
                   >
                     {checked && <Check size={14} strokeWidth={3} />}
                   </div>
-                  <div
-                    className={`w-12 h-12 rounded-xl bg-gradient-to-br ${lib.gradient} flex items-center justify-center text-2xl shrink-0`}
-                  >
-                    {lib.image}
-                  </div>
+                  <ExerciseThumbnail
+                    videoUrl={lib.videoUrl}
+                    fallbackEmoji={lib.image}
+                    gradient={lib.gradient}
+                    className="w-12 h-12 text-2xl"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-foreground truncate">{lib.name}</p>
                     <p className="text-[11px] text-primary mt-0.5">{lib.muscle}</p>

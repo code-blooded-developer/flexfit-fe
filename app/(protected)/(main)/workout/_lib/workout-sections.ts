@@ -34,6 +34,7 @@ export type Exercise = {
   primaryMuscle?: MuscleGroup;
   image: string;
   gradient: string;
+  videoUrl?: string | null;
   sets?: number;
   reps?: string;
   weight?: string;
@@ -68,19 +69,7 @@ export const MUSCLE_GROUP_NAMES: Record<MuscleGroup, string> = {
   FULL_BODY: "Full Body",
 };
 
-export const MUSCLE_GROUP_EMOJI: Record<MuscleGroup, string> = {
-  CHEST: "🏋️",
-  BACK: "🤾",
-  LEGS: "🦵",
-  SHOULDERS: "💪",
-  BICEPS: "💪",
-  TRICEPS: "💪",
-  CORE: "🧘",
-  GLUTES: "🦵",
-  HAMSTRINGS: "🦵",
-  CALVES: "🦵",
-  FULL_BODY: "🤸",
-};
+export const EXERCISE_FALLBACK_EMOJI = "💪";
 
 const gradients = [
   "from-emerald-500/30 to-teal-500/10",
@@ -125,6 +114,7 @@ export type LibraryItem = {
   primaryMuscle: MuscleGroup;
   image: string;
   gradient: string;
+  videoUrl?: string | null;
   type: ExerciseType;
   sets?: number;
   reps?: string;
@@ -139,8 +129,9 @@ export function workoutExerciseToLibraryItem(ex: WorkoutExercise): LibraryItem {
     name: ex.exerciseName,
     primaryMuscle: ex.primaryMuscle,
     muscle: MUSCLE_GROUP_NAMES[ex.primaryMuscle] ?? ex.primaryMuscle,
-    image: MUSCLE_GROUP_EMOJI[ex.primaryMuscle] ?? "🏋️",
+    image: EXERCISE_FALLBACK_EMOJI,
     gradient: pickGradient(ex.exerciseName),
+    videoUrl: ex.videoUrl,
     type: PHASE_TO_TYPE[ex.phase] ?? "strength",
     sets: ex.targetSets,
     reps: ex.targetReps ?? undefined,
@@ -183,8 +174,9 @@ export function mapWorkoutToSections(workout: Workout): Section[] {
       name: ex.exerciseName,
       muscle: muscleName,
       primaryMuscle: ex.primaryMuscle,
-      image: MUSCLE_GROUP_EMOJI[ex.primaryMuscle] ?? "🏋️",
+      image: EXERCISE_FALLBACK_EMOJI,
       gradient: pickGradient(ex.exerciseName),
+      videoUrl: ex.videoUrl,
       sets: ex.targetSets,
       reps: ex.targetReps ?? undefined,
       weight: firstSet?.weight != null ? `${firstSet.weight} kg` : undefined,

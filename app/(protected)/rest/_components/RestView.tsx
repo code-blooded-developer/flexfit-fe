@@ -16,6 +16,7 @@ import {
 
 import LogSetSheet from "@/components/LogSetSheet";
 import SessionClock from "@/components/SessionClock";
+import ExerciseThumbnail from "@/components/ExerciseThumbnail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSessionClock } from "@/hooks/useSession";
 import { useDeleteSet, useLogSet, useWorkout } from "@/hooks/workout";
@@ -23,8 +24,9 @@ import { useSessionStore } from "@/store/sessionStore";
 import { useWorkoutStore } from "@/store/workoutStore";
 import { exerciseById, formatSessionTime, targetSetCount } from "@/lib/session";
 import {
-  MUSCLE_GROUP_EMOJI,
+  EXERCISE_FALLBACK_EMOJI,
   MUSCLE_GROUP_NAMES,
+  pickGradient,
 } from "@/app/(protected)/(main)/workout/_lib/workout-sections";
 import type { WorkoutSetInput } from "@/types/workout";
 
@@ -230,9 +232,12 @@ export default function RestView() {
               </div>
             ) : nextExercise && rest.next ? (
               <div className="mt-2 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-secondary">
-                  {MUSCLE_GROUP_EMOJI[nextExercise.primaryMuscle] ?? "🏋️"}
-                </div>
+                <ExerciseThumbnail
+                  videoUrl={nextExercise.videoUrl}
+                  fallbackEmoji={EXERCISE_FALLBACK_EMOJI}
+                  gradient={pickGradient(nextExercise.exerciseName)}
+                  className="w-12 h-12 text-2xl"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="font-display font-semibold text-foreground truncate">
                     {nextExercise.exerciseName}

@@ -16,6 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import ExerciseThumbnail from "@/components/ExerciseThumbnail";
 
 import type { Exercise, SectionKey } from "../_lib/workout-sections";
 
@@ -72,11 +73,12 @@ export default function ExerciseCard({
       }`}
     >
       <div className="relative shrink-0">
-        <div
-          className={`w-14 h-14 rounded-xl bg-gradient-to-br ${ex.gradient} flex items-center justify-center text-2xl`}
-        >
-          {ex.image}
-        </div>
+        <ExerciseThumbnail
+          videoUrl={ex.videoUrl}
+          fallbackEmoji={ex.image}
+          gradient={ex.gradient}
+          className="w-14 h-14 text-2xl"
+        />
         {completed && (
           <span
             aria-label="Completed"

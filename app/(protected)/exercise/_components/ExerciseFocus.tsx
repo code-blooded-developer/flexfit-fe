@@ -37,7 +37,7 @@ import {
   type SessionStep,
 } from "@/lib/session";
 import {
-  MUSCLE_GROUP_EMOJI,
+  EXERCISE_FALLBACK_EMOJI,
   MUSCLE_GROUP_NAMES,
   PHASE_TO_SECTION,
   pickGradient,
@@ -189,7 +189,7 @@ function ExerciseFocusView({
   const workoutId = workout.id;
 
   const name = exercise.exerciseName;
-  const image = MUSCLE_GROUP_EMOJI[exercise.primaryMuscle] ?? "🏋️";
+  const image = EXERCISE_FALLBACK_EMOJI;
   const gradient = pickGradient(exercise.exerciseName);
   const totalSets = Math.max(exercise.targetSets ?? exercise.sets.length ?? 0, 1);
 
