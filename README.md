@@ -2,6 +2,8 @@
 
 Personalized fitness coaching app frontend built with **Next.js 16**, **TypeScript**, **Tailwind CSS v4**, and **React 19**.
 
+Live app: [https://flexfiit.netlify.app/](https://flexfiit.netlify.app/)
+
 ## Stack
 
 | Layer | Tool |
