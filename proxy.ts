@@ -13,13 +13,27 @@ const protectedRoutes = [
 const authRoutes = ["/auth", "/login", "/signup", "/forgot-password"];
 
 const BASE_URL =
-  process.env.NODE_ENV === "development"
+  process.env.BACKEND_API_URL ??
+  (process.env.NODE_ENV === "development"
     ? "http://localhost:8080/api/v1"
-    : "/api/v1";
+    : "https://flexfit-rjw3.onrender.com/api/v1");
 
-async function refreshAccessToken(
-  request: NextRequest,
-): Promise<NextResponse | null> {
+function extractSetCookies(headers: Headers): string[] {
+  if (typeof headers.getSetCookie === "function") {
+    return headers.getSetCookie();
+  }
+  const single = headers.get("set-cookie");
+  return single ? [single] : [];
+}
+
+function appendCookies(response: NextResponse, cookies: string[]): NextResponse {
+  for (const cookie of cookies) {
+    response.headers.append("set-cookie", cookie);
+  }
+  return response;
+}
+
+async function refreshAccessToken(request: NextRequest): Promise<string[] | null> {
   try {
     const refreshToken = request.cookies.get("REFRESH_TOKEN")?.value;
     if (!refreshToken) return null;
@@ -36,14 +50,7 @@ async function refreshAccessToken(
     const json = await res.json();
     if (!json.success) return null;
 
-    // Continue the original request with new access_token set
-    const response = NextResponse.next();
-    const setCookieHeader = res.headers.get("set-cookie");
-    if (setCookieHeader) {
-      response.headers.set("set-cookie", setCookieHeader);
-    }
-
-    return response;
+    return extractSetCookies(res.headers);
   } catch {
     return null;
   }
@@ -60,19 +67,15 @@ export async function proxy(request: NextRequest) {
     const hasRefreshToken = request.cookies.has("REFRESH_TOKEN");
 
     if (hasRefreshToken) {
-      const refreshed = await refreshAccessToken(request);
-      if (refreshed) {
+      const cookies = await refreshAccessToken(request);
+      if (cookies) {
         if (isAuthRoute) {
-          const redirect = NextResponse.redirect(
-            new URL("/onboarding", request.url),
+          return appendCookies(
+            NextResponse.redirect(new URL("/onboarding", request.url)),
+            cookies,
           );
-          const setCookieHeader = refreshed.headers.get("set-cookie");
-          if (setCookieHeader) {
-            redirect.headers.set("set-cookie", setCookieHeader);
-          }
-          return redirect;
         }
-        return refreshed;
+        return appendCookies(NextResponse.next(), cookies);
       }
     }
 
